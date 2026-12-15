@@ -51,7 +51,7 @@ export const bump = $state({
 	person: null as Contact | null,
 	key: 0,
 	met: null as Contact | null,
-	from: 'bump' as 'bump' | 'list' | 'scan',
+	from: 'bump' as 'bump' | 'list' | 'scan' | 'feed',
 	origin: null as HTMLElement | null
 });
 
@@ -83,7 +83,7 @@ export function openContact(c: Contact, origin: HTMLElement | null) {
 export function openPerson(p: { name: string; occupation: string; city: string; face: Face }, origin: HTMLElement | null) {
 	const c: Contact = allContacts().find((x) => x.name === p.name) ??
 		nearby.find((x) => x.name === p.name) ?? { id: `f-${p.name}`, name: p.name, occupation: p.occupation, city: p.city, face: p.face, reach: [] };
-	Object.assign(bump, { met: c, from: isSaved(c.id) ? 'list' : 'scan', origin });
+	Object.assign(bump, { met: c, from: isSaved(c.id) ? 'list' : 'feed', origin });
 }
 
 // ponytail: a simulated scan always reads the next nearby person; a real code would carry a profile id

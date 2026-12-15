@@ -74,6 +74,8 @@
 	// The user's main contacts (up to 2) leave the grid and sit under the bio as labelled buttons.
 	import { onMount, type Snippet } from 'svelte';
 	import ProfileHeader from '#lib/ProfileHeader.svelte';
+	import FeedPost from '#lib/FeedPost.svelte';
+	import type { Post } from '#lib/feed.svelte.js';
 	import type { Finish, Texture } from '#lib/NfcCard.svelte';
 	import { profile } from '#lib/profile.svelte.js';
 
@@ -87,8 +89,16 @@
 		texture,
 		actions,
 		middle,
-		under
-	}: { p?: Profile; face?: Face; finish?: Finish; texture?: Texture; actions?: Snippet; middle?: Snippet; under?: Snippet } = $props();
+		under,
+		posts,
+		postsOnly = false
+	}: { p?: Profile; face?: Face; finish?: Finish; texture?: Texture; actions?: Snippet; middle?: Snippet; under?: Snippet; posts?: Post[]; postsOnly?: boolean } = $props();
+
+	// posts: someone else's profile gets Info / Posts tabs after the bio, like Me's Manage / Your posts.
+	// postsOnly (an unsaved feed author): no tabs, no contact buttons or tiles, just the posts.
+	const uid = $props.id();
+	let picked = $state<'info' | 'posts'>('info');
+	const tab = $derived(postsOnly ? 'posts' : picked);
 
 	const items = $derived(itemsOf(p));
 	const main = $derived(mainOf(p, items));
@@ -120,13 +130,39 @@
 		</div>
 	{/if}
 
-	{#if under}
+	{#if posts && !postsOnly}
+		<!-- Same segmented tabs as Me and Feed: edge to edge on phones, with a hairline above and below -->
+		<fieldset>
+			<legend class="sr-only">{p.name}</legend>
+			<div class="flex gap-0.5 rounded-sm border border-line p-0.5 max-nav:-mx-(--layout-gutter) max-nav:rounded-none max-nav:border-x-0">
+				{#each [['info', t('tab_info')], ['posts', t('tab_posts_other')]] as const as [k, label] (k)}
+					<label
+						class="label flex h-10 flex-1 cursor-pointer items-center justify-center rounded-sm px-3 text-ink-muted transition-colors duration-(--dur-base) ease-(--ease-out) hover:text-ink has-[:checked]:bg-brand-tint has-[:checked]:text-brand-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--focus-ring)"
+					>
+						<input type="radio" class="sr-only" name="tab-{uid}" value={k} checked={tab === k} onchange={() => (picked = k)} />
+						{label}
+					</label>
+				{/each}
+			</div>
+		</fieldset>
+	{/if}
+
+	{#if posts && tab === 'posts'}
+		{#if posts.length}
+			<!-- White posts on an off-white band, as on Feed -->
+			<div class="-mx-(--layout-gutter) flex flex-col gap-2 bg-ground-alt px-(--layout-gutter) py-2 nav:mx-0 nav:gap-4 nav:rounded-md nav:p-4">
+				{#each posts as post (post.id)}<FeedPost {post} />{/each}
+			</div>
+		{:else}
+			<p class="body-lg py-10 text-center text-ink-muted">{t('no_posts_other')}</p>
+		{/if}
+	{:else if under}
 		{@render under()}
 	{:else if main.length}
 		<div class="grid gap-2 nav:max-w-[512px] {main.length > 1 ? 'grid-cols-2' : ''}">{@render mainButtons(main)}</div>
 	{/if}
 
-	{#if rest.length}
+	{#if rest.length && !(posts && tab === 'posts')}
 		<ul class="grid grid-cols-4 gap-3 nav:max-w-[512px] nav:grid-cols-6">
 			{#each rest as it (it.key)}
 				<li>

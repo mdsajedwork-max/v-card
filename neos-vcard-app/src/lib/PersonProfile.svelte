@@ -24,6 +24,9 @@
 	import { href, short } from '#lib/links.js';
 	import { blockContact, decline, extrasOf, isSaved, offerFor, removeContact, saveContact, saveExtras } from '#lib/saved.svelte.js';
 	import { faceStyle } from '#lib/faces.js';
+	import { feed } from '#lib/feed.svelte.js';
+	// ponytail: posts match by author name (sample people have no id); match by person id with a backend
+	const postsOf = (name: string) => feed.posts.filter((post) => !post.author.profileId && post.author.name === name);
 	import type { Contact, Other } from '#lib/contacts.js';
 
 	let dialog: HTMLDialogElement;
@@ -32,6 +35,8 @@
 	let note = $state('');
 	const c = $derived(bump.met);
 	const listed = $derived(bump.from === 'list');
+	// An unsaved author opened from the feed: their posts only, no info and no bottom bar
+	const fromFeed = $derived(bump.from === 'feed');
 	// A saved contact's saved profiles, default first; anyone else is one page
 	const pages = $derived<Contact[]>(c ? (listed ? [c, ...extrasOf(c)] : [c]) : []);
 	let at = $state(0);
@@ -418,7 +423,7 @@
 				<div class="w-full shrink-0 snap-start">
 					<div class="vc-frame flex flex-col items-center pt-8 pb-[calc(69px+env(safe-area-inset-bottom)+32px)]">
 						<div class="w-full max-w-[720px]">
-							<ProfilePreview p={pp} face={pg.face} finish={pg.finish} texture={pg.texture} actions={more} middle={pages.length > 1 ? pager : undefined} under={listed && mainOf(pp).length ? shareUp : undefined} />
+							<ProfilePreview p={pp} face={pg.face} finish={pg.finish} texture={pg.texture} actions={more} middle={pages.length > 1 ? pager : undefined} under={listed && mainOf(pp).length ? shareUp : undefined} posts={postsOf(pp.name)} postsOnly={fromFeed} />
 						</div>
 					</div>
 				</div>
@@ -427,7 +432,7 @@
 
 		<!-- Same bar as the Preview's: Save and Share after a bump; a saved contact's main contact buttons,
 		     or Share when they have none -->
-		<div class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-ground pb-[env(safe-area-inset-bottom)]">
+		<div class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-ground pb-[env(safe-area-inset-bottom)]" class:hidden={fromFeed}>
 			<p aria-live="polite" class="caption text-center text-ink-muted empty:hidden {note ? 'pt-2' : ''}">{note}</p>
 			<div class="vc-frame py-3">
 				{#if swapped}
