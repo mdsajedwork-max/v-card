@@ -5,7 +5,8 @@
 	import { HugeiconsIcon } from '@hugeicons/svelte';
 	import { Cancel01Icon, Delete02Icon, PlusSignIcon } from '@hugeicons/core-free-icons';
 	import { i18n, t, type Key } from '#lib/i18n.svelte.js';
-	import { blank, BRAND, contrast, INK_MIN, isHex, LOGO_MIN, MAX_SPECS, TEXTURES, TYPES, validate, type Field, type Product, type Type } from '#lib/products.ts';
+	import { blank, BRAND, contrast, INK_MIN, isHex, LOGO_MIN, MAX_SPECS, SVG_MAX, TEXTURES, TYPES, validate, type Field, type Product, type Type } from '#lib/products.ts';
+	import ProductThumb from '#lib/ProductThumb.svelte';
 	import { nameOf, remove, restore, retire, save } from '#lib/products.svelte.js';
 	import CardFace from '#lib/CardFace.svelte';
 	import Segmented from '#lib/Segmented.svelte';
@@ -41,6 +42,26 @@
 		if (!p || p.type === type) return;
 		const next = blank(type, p.id);
 		p = { ...next, text: p.text, price: p.price };
+	}
+	// Design: colours (the built-in face or swatch) or an uploaded SVG, which turns the colour controls off
+	let svgError = $state('');
+	function setMode(m: 'colours' | 'svg') {
+		if (!p) return;
+		svgError = '';
+		if (m === 'svg') p.design ??= '';
+		else delete p.design;
+	}
+	async function upload(e: Event & { currentTarget: HTMLInputElement }) {
+		const file = e.currentTarget.files?.[0];
+		e.currentTarget.value = '';
+		if (!file || !p) return;
+		svgError = '';
+		const text = await file.text();
+		if (!/\.svg$/i.test(file.name) && file.type !== 'image/svg+xml') return void (svgError = t('err_svg_type'));
+		if (file.size > SVG_MAX) return void (svgError = t('err_svg_size'));
+		if (!/<svg[\s>]/i.test(text)) return void (svgError = t('err_svg_type'));
+		// ponytail: kept as a data URL in memory; store the file on a server once there is a backend
+		p.design = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(text)))}`;
 	}
 	function addSpec() {
 		if (!p || p.text.en.specs.length >= MAX_SPECS) return;
@@ -143,8 +164,42 @@
 				</div>
 			{/if}
 
+			<!-- Design: built from colours, or an uploaded SVG (no colour changes then) -->
+			<div class="flex flex-col gap-2">
+				<span id="design-label" class="caption text-ink-muted">{t('f_design')}</span>
+				<Segmented
+					name="design-mode"
+					labelledby="design-label"
+					options={[{ v: 'colours' as const, label: t('design_colours') }, { v: 'svg' as const, label: t('design_svg') }]}
+					value={p.design !== undefined ? 'svg' : 'colours'}
+					onpick={setMode}
+				/>
+			</div>
+
+			{#if p.design !== undefined}
+				<section class="flex flex-col gap-4">
+					{#if p.design}
+						<ProductThumb product={p} class="mx-auto w-full max-w-[340px]" />
+					{:else}
+						<div class="mx-auto grid w-full max-w-[340px] place-items-center rounded-lg border border-dashed border-line-control bg-surface-sunken px-6 text-center {p.type === 'card' ? 'aspect-[1.586]' : 'aspect-square max-w-[200px]'}">
+							<span class="body-sm text-ink-muted">{t('svg_empty')}</span>
+						</div>
+					{/if}
+					<label class="flex flex-col items-start gap-1">
+						<span class="label inline-flex h-10 cursor-pointer items-center rounded-sm border border-line-control px-4 text-ink hover:bg-surface-sunken has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--focus-ring)">
+							{p.design ? t('svg_replace') : t('svg_upload')}
+							<input type="file" accept=".svg,image/svg+xml" onchange={upload} class="sr-only" />
+						</span>
+						<span class="caption text-ink-subtle">{t(p.type === 'card' ? 'svg_hint_card' : 'svg_hint_round')}</span>
+						{#if svgError}
+							<span aria-live="polite" class="caption text-critical">{svgError}</span>
+						{:else if tried && err('design')}
+							<span aria-live="polite" class="caption text-critical">{t('err_svg_required')}</span>
+						{/if}
+					</label>
+				</section>
 			<!-- Face first for cards: it is what people see -->
-			{#if p.face}
+			{:else if p.face}
 				{@const face = p.face}
 				{@const inkRatio = isHex(face.bg) && isHex(face.ink) ? contrast(face.ink, face.bg) : 0}
 				{@const logoRatio = isHex(face.bg) ? contrast(BRAND, face.bg) : 0}

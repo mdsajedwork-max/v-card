@@ -36,3 +36,8 @@ ok(SEED_SHOP.length === 9, 'the shop shows all nine');
 ok(!withoutProduct(SEED_SHOP, 'card-matte').some((s) => s.id === 'card-matte'), 'retiring drops a product from the shop');
 
 console.log('check-products: all passed');
+
+// Uploaded SVG design: required once chosen, and it switches the colour checks off
+const svgCard = { ...good, face: { ...good.face!, bg: '#ffc24d', ink: '#ffd3ae' } };
+ok(validate({ ...svgCard, design: '' }).design === 'required', 'chosen SVG design must be uploaded');
+ok(Object.keys(validate({ ...svgCard, design: 'data:image/svg+xml;base64,PHN2Zy8+' })).length === 0, 'an uploaded design skips colour contrast');

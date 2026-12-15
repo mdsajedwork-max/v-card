@@ -15,7 +15,11 @@ export type Product = {
 	text: { en: Text; bn: Text };
 	face?: Face; // cards
 	colour?: string; // tags and keychains
+	// An uploaded SVG design (data URL) drawn instead of the colours; '' while chosen but not uploaded yet
+	design?: string;
 };
+
+export const SVG_MAX = 1_000_000; // bytes
 
 export const TYPES: Type[] = ['card', 'tag', 'keychain'];
 export const TEXTURES: Texture[] = ['pvc', 'metal', 'bamboo'];
@@ -85,7 +89,7 @@ export const LOGO_MIN = 3;
 
 // ---- Validation ----
 
-export type Field = 'name_en' | 'name_bn' | 'price' | 'bg' | 'ink' | 'logo' | 'colour';
+export type Field = 'name_en' | 'name_bn' | 'price' | 'bg' | 'ink' | 'logo' | 'colour' | 'design';
 export type Problem = 'required' | 'price' | 'hex' | 'contrast';
 
 // Field errors; empty when the product can be saved
@@ -94,6 +98,11 @@ export function validate(p: Product): Partial<Record<Field, Problem>> {
 	if (!p.text.en.name.trim()) e.name_en = 'required';
 	if (!p.text.bn.name.trim()) e.name_bn = 'required';
 	if (!Number.isInteger(p.price) || p.price < PRICE.min || p.price > PRICE.max) e.price = 'price';
+	// An uploaded design replaces the colours, so their checks do not apply
+	if (p.design !== undefined) {
+		if (!p.design) e.design = 'required';
+		return e;
+	}
 	if (p.face) {
 		if (!isHex(p.face.bg)) e.bg = 'hex';
 		if (!isHex(p.face.ink)) e.ink = 'hex';
