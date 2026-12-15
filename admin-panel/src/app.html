@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="text-scale" content="scale" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500&family=Geist:wght@300;400;500&display=swap"
+			rel="stylesheet"
+		/>
+		<script>
+			// Appearance before first paint (no flash of defaults): saved choices, else the device setting
+			var h = document.documentElement, s = {};
+			h.classList.add('js');
+			try {
+				['theme', 'lang', 'density', 'text', 'motion', 'sidebar'].forEach(function (k) {
+					s[k] = localStorage.getItem('vc-admin-' + k);
+				});
+			} catch (e) {}
+			var dark = s.theme === 'dark' || (s.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+			h.dataset.theme = dark ? 'black' : 'white';
+			h.style.colorScheme = dark ? 'dark' : 'light';
+			if (s.lang === 'bn') h.lang = 'bn';
+			if (s.density === 'compact') h.dataset.density = 'compact';
+			if (s.text === 'sm' || s.text === 'lg') h.dataset.text = s.text;
+			if (s.sidebar === 'collapsed') h.dataset.sidebar = 'collapsed';
+			if (s.motion === 'on' || (s.motion !== 'off' && matchMedia('(prefers-reduced-motion: reduce)').matches))
+				h.classList.add('reduced');
+		</script>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

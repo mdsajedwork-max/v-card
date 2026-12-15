@@ -1,0 +1,328 @@
+@import 'tailwindcss';
+
+/* Tokens: v-card-design-system.md. white is the default ground; black re-resolves per section. */
+:root,
+[data-theme='white'] {
+	--ground: #ffffff;
+	--ground-alt: #f6f6f3;
+	--surface-card: #ffffff;
+	--surface-sunken: #efefeb;
+	--line: #e4e4df;
+	--line-control: #8a8a84;
+	--ink: #0a0a0a;
+	--ink-muted: #5c5c57;
+	--ink-subtle: #6b6b65;
+	--brand: #f3924d;
+	--brand-hover: #ec8238;
+	--brand-press: #d96f26;
+	--on-brand: #0a0a0a;
+	--brand-ink: #aa4c0e;
+	--brand-tint: #fdeee2;
+	--brand-tint-strong: #f9d3b7;
+	--focus-ring: #aa4c0e;
+	--positive: #137a4b;
+	--critical: #c2261f;
+	--art-matte: #151515;
+	--art-ember: #f3924d;
+	--art-peach: #ffd3ae;
+	--art-sun: #ffc24d;
+	--art-flame: #d9601a;
+	--art-umber: #5c2a0e;
+	--art-cream: #fff3e8;
+	--glow-brand: #f3924d55;
+	--shadow-float: 0 10px 30px rgba(10, 10, 10, 0.08), 0 1px 2px rgba(10, 10, 10, 0.06);
+	--shadow-lift: 0 16px 40px rgba(10, 10, 10, 0.1), 0 2px 6px rgba(10, 10, 10, 0.05);
+	--shadow-glow: 0 0 0 1px #f3924d, 0 16px 48px #f3924d40;
+	--shadow-card: 0 24px 48px rgba(10, 10, 10, 0.18);
+}
+
+[data-theme='black'] {
+	--ground: #000000;
+	--ground-alt: #0d0d0d;
+	--surface-card: #111111;
+	--surface-sunken: #1a1a1a;
+	--line: #262626;
+	--line-control: #7a7a75;
+	--ink: #ffffff;
+	--ink-muted: #a8a8a3;
+	--ink-subtle: #8f8f8a;
+	--brand-hover: #f7a46a;
+	--brand-press: #e58a46;
+	--brand-ink: #f3924d;
+	--brand-tint: #26150a;
+	--brand-tint-strong: #3d2210;
+	--focus-ring: #f3924d;
+	--positive: #5bd08f;
+	--critical: #ff7a70;
+	--shadow-float: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 0 1px #262626;
+	--shadow-lift: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 0 1px #3a3a3a;
+	--shadow-card: 0 24px 56px rgba(0, 0, 0, 0.9);
+}
+
+:root {
+	--layout-frame: 1264px;
+	--layout-gutter: 32px;
+	--layout-readable: 560px;
+	--layout-nav-h: 72px;
+	/* Page rhythm: page top/bottom, between major sections, section heading to its content */
+	--page-pad: 40px;
+	--section-gap: 40px;
+	--block-gap: 16px;
+	--dur-fast: 120ms;
+	--dur-base: 200ms;
+	--dur-slow: 360ms;
+	--ease-out: cubic-bezier(0.22, 0.8, 0.24, 1);
+	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+	--ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+@media (width < 640px) {
+	:root {
+		--layout-gutter: 20px;
+	}
+}
+
+/* Appearance settings (set on <html> by app.html and prefs.svelte.ts) */
+:root {
+	--row-h: 40px;
+	--row-pad: 20px;
+	--sidebar-w: 240px;
+}
+[data-density='compact'] {
+	--row-h: 32px;
+	--row-pad: 12px;
+}
+[data-sidebar='collapsed'] {
+	--sidebar-w: 64px;
+}
+/* ponytail: zoom scales type, icons and spacing in one rule; move to a rem scale if it misaligns sticky/dvh layout */
+[data-text='sm'] {
+	zoom: 0.9;
+}
+[data-text='lg'] {
+	zoom: 1.125;
+}
+
+@theme inline {
+	--font-sans: 'Geist', 'Anek Bangla', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+	--color-ground: var(--ground);
+	--color-ground-alt: var(--ground-alt);
+	--color-surface-card: var(--surface-card);
+	--color-surface-sunken: var(--surface-sunken);
+	--color-line: var(--line);
+	--color-line-control: var(--line-control);
+	--color-ink: var(--ink);
+	--color-ink-muted: var(--ink-muted);
+	--color-ink-subtle: var(--ink-subtle);
+	--color-brand: var(--brand);
+	--color-brand-hover: var(--brand-hover);
+	--color-brand-press: var(--brand-press);
+	--color-on-brand: var(--on-brand);
+	--color-brand-ink: var(--brand-ink);
+	--color-brand-tint: var(--brand-tint);
+	--color-brand-tint-strong: var(--brand-tint-strong);
+	--color-positive: var(--positive);
+	--color-critical: var(--critical);
+	--color-art-matte: var(--art-matte);
+	--color-art-ember: var(--art-ember);
+	--color-art-peach: var(--art-peach);
+	--color-art-sun: var(--art-sun);
+	--color-art-umber: var(--art-umber);
+	--color-art-cream: var(--art-cream);
+
+	--radius-sm: 4px;
+	--radius-md: 8px;
+	--radius-lg: 16px;
+	--radius-xl: 28px;
+	--radius-pill: 9999px;
+
+	--shadow-float: var(--shadow-float);
+	--shadow-lift: var(--shadow-lift);
+	--shadow-glow: var(--shadow-glow);
+	--shadow-card: var(--shadow-card);
+
+	--breakpoint-sm: 640px;
+	--breakpoint-nav: 760px;
+	--breakpoint-md: 860px;
+}
+
+/* Frame: 1264px hairline container through every section */
+@utility vc-frame {
+	max-width: var(--layout-frame);
+	margin-inline: auto;
+	padding-inline: var(--layout-gutter);
+	border-inline: 1px solid var(--line);
+}
+
+/* Type scale; :lang(bn) maps to the bn-* styles */
+@utility display-xl {
+	font-weight: 300;
+	font-size: 36px;
+	line-height: 40px;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+	@media (width >= 640px) {
+		font-size: 56px;
+		line-height: 60px;
+	}
+	@media (width >= 860px) {
+		font-size: 68px;
+		line-height: 72px;
+	}
+	&:lang(bn) {
+		font-weight: 400;
+		font-size: 30px;
+		line-height: 44px;
+		letter-spacing: 0;
+		@media (width >= 640px) {
+			font-size: 46px;
+			line-height: 66px;
+		}
+		@media (width >= 860px) {
+			font-size: 54px;
+			line-height: 76px;
+		}
+	}
+}
+@utility heading-lg {
+	font-weight: 300;
+	font-size: 34px;
+	line-height: 40px;
+	letter-spacing: -0.024em;
+	&:lang(bn) {
+		font-weight: 400;
+		font-size: 28px;
+		line-height: 44px;
+		letter-spacing: 0;
+	}
+}
+@utility heading-sm {
+	font-weight: 500;
+	font-size: 18px;
+	line-height: 26px;
+	letter-spacing: -0.01em;
+}
+@utility body-lg {
+	font-size: 18px;
+	line-height: 28px;
+	letter-spacing: -0.004em;
+	&:lang(bn) {
+		letter-spacing: 0;
+		line-height: 30px;
+	}
+}
+@utility body-sm {
+	font-size: 13px;
+	line-height: 20px;
+}
+@utility label {
+	font-size: 14px;
+	line-height: 20px;
+	font-weight: 500;
+}
+@utility caption {
+	font-size: 12px;
+	line-height: 16px;
+	font-weight: 500;
+	letter-spacing: 0.01em;
+}
+
+@layer base {
+	html {
+		scroll-padding-top: calc(var(--layout-nav-h) + 24px);
+	}
+	/* Phones: scroll without a visible scrollbar, like a native app */
+	@media (width < 760px) {
+		html {
+			scrollbar-width: none;
+		}
+		html::-webkit-scrollbar {
+			display: none;
+		}
+	}
+	body {
+		font-family: var(--font-sans);
+		font-size: 15px;
+		line-height: 24px;
+		background: var(--ground);
+		color: var(--ink);
+		-webkit-font-smoothing: antialiased;
+	}
+	body:lang(bn) {
+		font-size: 16px;
+		line-height: 28px;
+	}
+	[data-theme] {
+		background: var(--ground);
+		color: var(--ink);
+	}
+	/* Theme switch eases instead of snapping; instant with reduced motion */
+	body,
+	[data-theme] {
+		transition:
+			background-color var(--dur-slow) var(--ease-out),
+			color var(--dur-slow) var(--ease-out);
+	}
+	/* Reduced motion: every transition is instant */
+	html.reduced *,
+	html.reduced *::before,
+	html.reduced *::after {
+		transition-duration: 0s !important;
+	}
+	:focus-visible {
+		outline: 2px solid var(--focus-ring);
+		outline-offset: 2px;
+	}
+}
+
+/* Collapsed sidebar rail (desktop aside only; the phone drawer is never collapsed).
+   The menu and the logo box are 64px overlays; hovering or focusing them "peeks": both slide open to 240px
+   over the body (which never moves), labels fade in and the word "CARD" fades in beside the V.
+   The logo is never cropped: collapsed, only its word paths (.logo-word in Logo.svelte) are hidden. */
+.logo-clip {
+	display: block;
+}
+@media (width >= 760px) {
+	:root[data-sidebar='collapsed'] {
+		& .rail > nav,
+		& .logo-box {
+			position: absolute;
+			inset-block: 0;
+			left: 0;
+			z-index: 30;
+			width: var(--sidebar-w);
+			overflow: hidden;
+			background: var(--ground-alt);
+			border-right: 1px solid var(--line);
+			transition:
+				width var(--dur-slow) var(--ease-out),
+				box-shadow var(--dur-slow) var(--ease-out);
+		}
+		& .logo-box {
+			padding-inline: 20px;
+		}
+		& .rail-label {
+			opacity: 0;
+			white-space: nowrap;
+			transition: opacity var(--dur-fast) var(--ease-out);
+		}
+		& .logo-word {
+			opacity: 0;
+		}
+	}
+	:root[data-sidebar='collapsed']:has(.rail:hover, .rail:focus-within, .logo-cell:hover) {
+		& .rail > nav,
+		& .logo-box {
+			width: 240px;
+			box-shadow: var(--shadow-lift);
+		}
+		& .rail-label {
+			opacity: 1;
+			transition: opacity var(--dur-base) var(--ease-out) 80ms;
+		}
+		& .logo-word {
+			opacity: 1;
+		}
+	}
+}
+

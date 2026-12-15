@@ -1,0 +1,14 @@
+# Only the three projects are tracked
+/*
+!/.gitignore
+!/neos-vcard-app/
+!/admin-panel/
+!/neos-vcard/
+node_modules
+.svelte-kit
+build
+.vercel
+.env
+.env.*
+!.env.example
+.claude/settings.local.json

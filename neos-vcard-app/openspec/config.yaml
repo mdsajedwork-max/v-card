@@ -1,0 +1,42 @@
+schema: spec-driven
+
+context: |
+  PRODUCT
+  V Card (Neos VCard) is a smart NFC business card plus a platform: a live profile, a network feed, a CV
+  builder and tap analytics. The card is the entry point; the platform is the reason to stay. Competing
+  sites sell a card; V Card sells a way to be remembered and found. Brand colour is orange #F3924D on
+  black and white. Market: Bangladesh (prices in BDT, local payments and couriers, WhatsApp as a primary
+  channel). Languages: English and Bangla, Bangla is first-class (written fresh, not translated).
+
+  THIS PROJECT
+  A second SvelteKit app, separate from the finished landing page in ../neos-vcard (read-only, never
+  edit it). What this app becomes is not decided yet; the first change only created the empty scaffold.
+
+  REFERENCE (verbatim copies, read before planning; start with context/README.md)
+  - context/design-system-current.md  Geist + Anek Bangla; the system the shipped CSS implements.
+  - context/design-system-earlier.md  Sora + Instrument Sans; older and longer; use for Bangladesh
+    localization, accessibility, voice and UI element detail. Where the two disagree, current wins.
+  - context/homepage-blueprint.md     section-by-section plan of the landing page.
+  - context/landing-specs/            the landing page's requirements (reference only, not this app's).
+  - context/landing-history/          the landing page's OpenSpec changes (proposal, design, specs, tasks).
+
+  STACK AND CONVENTIONS
+  SvelteKit 3, Svelte 5 runes (forced on in vite.config.ts), Tailwind 4 via @tailwindcss/vite,
+  adapter-static, TypeScript strict, import alias #lib -> src/lib. Tokens live in src/app.css; a
+  section sets data-theme="white" or "black" and every colour follows. Components use token classes
+  only, never hard-coded colours. Strings go through src/lib/i18n.svelte.ts (en and bn, same keys).
+  Verify with `npm run check` and `npm run build`; the user checks UI manually, so do not start a
+  browser or dev server to verify.
+
+  DESIGN PRINCIPLES
+  One idea per section; two grounds (white and black) by rhythm; orange is a signal, not wallpaper
+  (main action, active state, one highlight per view); hairlines instead of shadows; show the product
+  live; motion answers the person and respects prefers-reduced-motion. Frame is 1264px with 1px line
+  borders; radii 4/8/16/28px; icons 20px, 1.5px stroke. Text 4.5:1 contrast on every ground; orange text
+  on white uses brand-ink; never white text on brand.
+
+  CONTENT
+  Sentence case, two-tone headlines (first sentence ink, second ink-muted), no all caps, no emoji, no
+  exclamation marks. Buttons say what happens ("Order a card"); primary actions end with a chevron.
+  Numbers are real and carry units. Errors say what happened and what to do, without apologising.
+  Only publish figures that can be backed up.
