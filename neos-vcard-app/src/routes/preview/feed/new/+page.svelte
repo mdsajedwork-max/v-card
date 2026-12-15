@@ -7,15 +7,19 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { HugeiconsIcon } from '@hugeicons/svelte';
-	import { Cancel01Icon } from '@hugeicons/core-free-icons';
+	import { ArrowDown01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
+	import { store } from '#lib/profile.svelte.js';
 	import { faceStyle } from '#lib/faces.js';
 	import PostArt from '#lib/post-art/PostArt.svelte';
 	import SearchSelect from '#lib/SearchSelect.svelte';
 	import { looksFor } from '#lib/post-art/index.js';
-	import { addPost, me, POST_TYPES, type PostType } from '#lib/feed.svelte.js';
+	import { addPost, mine, POST_TYPES, type PostType } from '#lib/feed.svelte.js';
 	import { i18n, t, type Key } from '#lib/i18n.svelte.js';
 
 	const MAX = 1500;
+	// Post as: the active profile by default; with more than one profile the row is a dropdown
+	let asId = $state(store.activeId);
+	const author = $derived(mine(store.profiles.some((p) => p.id === asId) ? asId : store.activeId));
 	let type = $state<PostType | null>(null);
 	let text = $state('');
 	let area: HTMLTextAreaElement;
@@ -38,7 +42,7 @@
 	function submit(e: SubmitEvent) {
 		e.preventDefault();
 		if (!valid) return;
-		addPost(type!, text.trim(), look || undefined, look ? title.trim() : undefined);
+		addPost(type!, text.trim(), look || undefined, look ? title.trim() : undefined, author);
 		back();
 	}
 	onMount(() => area.focus());
@@ -64,12 +68,23 @@
 	</header>
 
 	<div class="vc-frame mx-auto flex w-full max-w-[720px] flex-1 flex-col gap-6 py-6">
-		<div class="flex items-center gap-3">
-			<span aria-hidden="true" class="block size-11 shrink-0 rounded-full" style={faceStyle(me().face)}></span>
-			<span class="flex min-w-0 flex-col">
-				<span class="label truncate">{me().name}</span>
-				<span class="caption truncate text-ink-muted">{me().occupation}</span>
+		<!-- With several profiles a native select covers the whole row (keyboard and screen readers come free) -->
+		<div class="relative flex items-center gap-3 rounded-sm {store.profiles.length > 1 ? 'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--focus-ring)' : ''}">
+			<span aria-hidden="true" class="block size-11 shrink-0 rounded-full" style={faceStyle(author.face)}></span>
+			<span class="flex min-w-0 flex-1 flex-col">
+				<span class="label truncate">{author.name}</span>
+				<span class="caption truncate text-ink-muted">{author.occupation}</span>
 			</span>
+			{#if store.profiles.length > 1}
+				<span aria-hidden="true" class="grid size-11 shrink-0 place-items-center text-ink-muted">
+					<HugeiconsIcon icon={ArrowDown01Icon} size={20} strokeWidth={1.5} />
+				</span>
+				<select bind:value={asId} aria-label={t('post_as')} class="absolute inset-0 cursor-pointer opacity-0">
+					{#each store.profiles as p (p.id)}
+						<option value={p.id}>{p.label} · {p.name} · {p.occupation}</option>
+					{/each}
+				</select>
+			{/if}
 		</div>
 
 		<!-- Many types: a search box that drops down and filters, not chips -->

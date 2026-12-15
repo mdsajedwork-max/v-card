@@ -23,7 +23,7 @@ const DAY = 24 * HOUR;
 // The user as the active profile at this moment: posts and comments keep who they were made as
 export const me = (): Person => ({ name: profile.name, occupation: profile.occupation, city: profile.address.city, face: profile.face, profileId: profile.id });
 // One of the user's own profiles as an author, for the sample posts
-const mine = (id: string): Person => {
+export const mine = (id: string): Person => {
 	const p = store.profiles.find((x) => x.id === id)!;
 	return { name: p.name, occupation: p.occupation, city: p.address.city, face: p.face, profileId: id };
 };
@@ -144,8 +144,8 @@ export function addComment(p: Post, text: string) {
 	p.comments.push({ id: id('m'), author: me(), text, at: Date.now() });
 }
 
-export function addPost(type: PostType, text: string, look?: string, title?: string) {
-	feed.posts.unshift({ id: id('p'), author: me(), type, look, title, text, at: Date.now(), likes: 0, liked: false, comments: [] });
+export function addPost(type: PostType, text: string, look?: string, title?: string, author: Person = me()) {
+	feed.posts.unshift({ id: id('p'), author, type, look, title, text, at: Date.now(), likes: 0, liked: false, comments: [] });
 }
 
 // "2h ago" / "২ ঘণ্টা আগে"; under a minute is "just now" (caller passes that label)
