@@ -15,7 +15,7 @@ export const cvs = $state<Record<string, Cv>>({});
 export function draftCv(p: Mine, template: TemplateId) {
 	const links = p.links.filter((l) => l.value.trim()).map((l) => ({ label: kindLabel(l.kind, l.label), url: short(href(l.kind, l.value)) }));
 	const posts = feed.posts.filter((x) => x.author.profileId === p.id);
-	return prefill({ name: p.name, occupation: p.occupation, bio: p.bio, phone: p.phone, email: p.email, address: addressLine(p), links }, posts, template);
+	return prefill({ name: p.name, occupation: p.occupation, bio: p.bio, phone: p.phone, email: p.email, address: addressLine(p), links }, posts, template, p.sections);
 }
 
 export const createCv = (p: Mine, template: TemplateId) => (cvs[p.id] = draftCv(p, template));

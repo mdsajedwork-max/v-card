@@ -17,6 +17,8 @@
 	import { CallIcon, Cancel01Icon, Edit02Icon, File01Icon, Location01Icon, Mail01Icon, PlusSignIcon, StarIcon, WhatsappIcon } from '@hugeicons/core-free-icons';
 	import FeedPost from '#lib/FeedPost.svelte';
 	import ProfileHeader from '#lib/ProfileHeader.svelte';
+	import { SECTION_ICONS, sectionName } from '#lib/ProfileSections.svelte';
+	import { SECTION_DEFS, SECTION_KEYS, type ProfileSection, type SectionKey } from '#lib/profile-sections.js';
 	import { cardFor } from '#lib/gear.svelte.js';
 	import { cvs } from '#lib/cv.svelte.js';
 	import { feed } from '#lib/feed.svelte.js';
@@ -61,6 +63,16 @@
 				return { key: l.id, item: l, icon: KINDS[l.kind].icon, label: kindLabel(l.kind, l.label), text: short(url), href: url, external: true };
 			})
 	);
+
+	// Profile sections on Manage: the ones this profile has (fixed order), and the rest for Add section
+	const haveKeys = $derived(SECTION_KEYS.filter((k) => profile.sections[k]));
+	const missing = $derived(SECTION_KEYS.filter((k) => !profile.sections[k]));
+	let adding = $state(false);
+	// One line: the first entry's title and organisation, or the first three items and "+N"
+	const summary = (k: SectionKey, s: ProfileSection) => {
+		if (SECTION_DEFS[k].kind === 'entries') return [s.entries[0]?.title, s.entries[0]?.org].filter(Boolean).join(', ');
+		return s.items.slice(0, 3).join(', ') + (s.items.length > 3 ? ` +${s.items.length - 3}` : '');
+	};
 
 	const vis = (item: Field | Link) => (typeof item === 'string' ? profile.vis[item] : item.vis);
 	// The starred rows, in pick order, repeated side by side under the bio so they can be seen and unstarred without scrolling
@@ -256,6 +268,66 @@
 	{/if}
 	{#if links.length || owner}
 		{@render section(t('links_title'), links, addLink)}
+	{/if}
+	{#if owner}
+		<!-- Profile sections: same rows as Links (icon tile, name over a one-line summary, Edit, who-can-see),
+		     then Add section, which opens the sections not added yet as chips -->
+		<section class="flex flex-col">
+			<h2 class="caption border-b border-line pb-2 text-ink-muted">{t('ps_title')}</h2>
+			{#if haveKeys.length}
+				<ul>
+					{#each haveKeys as k (k)}
+						{@const s = profile.sections[k]!}
+						<li class="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 border-b border-line py-3 last:border-b-0">
+							<span aria-hidden="true" class="grid size-10 place-items-center rounded-sm border border-line text-ink-muted">
+								<HugeiconsIcon icon={SECTION_ICONS[k]} size={20} strokeWidth={1.5} />
+							</span>
+							<div class="min-w-0">
+								<p class="caption truncate text-ink-muted">{sectionName(k)}</p>
+								<a href="/preview/me/sections/{k}" class="label block truncate rounded-sm text-ink transition-colors duration-(--dur-base) ease-(--ease-out) hover:text-brand-ink">{summary(k, s)}</a>
+							</div>
+							<div class="flex items-center gap-2">
+								<a
+									href="/preview/me/sections/{k}"
+									aria-label={t('ps_edit').replace('{name}', sectionName(k))}
+									title={t('ps_edit').replace('{name}', sectionName(k))}
+									class="grid size-7 place-items-center rounded-sm border border-line text-ink-muted transition-colors duration-(--dur-base) ease-(--ease-out) hover:border-line-control hover:text-ink"
+								>
+									<HugeiconsIcon icon={Edit02Icon} size={14} strokeWidth={1.5} />
+								</a>
+								<VisibilityMenu value={s.vis} name={sectionName(k)} onpick={(v) => (s.vis = v)} />
+							</div>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p class="body-sm pt-3 text-ink-muted">{t('ps_empty')}</p>
+			{/if}
+			{#if missing.length}
+				<button
+					type="button"
+					aria-expanded={adding}
+					aria-controls="add-section"
+					onclick={() => (adding = !adding)}
+					class="label mt-1 flex h-11 w-fit items-center gap-2 rounded-sm px-1 text-brand-ink transition-colors duration-(--dur-base) ease-(--ease-out) hover:text-ink"
+				>
+					<HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={1.5} />
+					{t('ps_add')}
+				</button>
+				{#if adding}
+					<ul id="add-section" class="flex flex-wrap gap-2 pb-1">
+						{#each missing as k (k)}
+							<li>
+								<a href="/preview/me/sections/{k}" class="label flex h-9 items-center gap-2 rounded-sm border border-line-control px-3 text-ink transition-colors duration-(--dur-base) ease-(--ease-out) hover:bg-surface-sunken">
+									<HugeiconsIcon icon={SECTION_ICONS[k]} size={16} strokeWidth={1.5} />
+									{sectionName(k)}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			{/if}
+		</section>
 	{/if}
 	{/if}
 </div>

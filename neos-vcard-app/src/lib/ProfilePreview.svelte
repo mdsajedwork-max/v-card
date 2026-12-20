@@ -75,6 +75,7 @@
 	import { onMount, type Snippet } from 'svelte';
 	import ProfileHeader from '#lib/ProfileHeader.svelte';
 	import FeedPost from '#lib/FeedPost.svelte';
+	import ProfileSections from '#lib/ProfileSections.svelte';
 	import type { Post } from '#lib/feed.svelte.js';
 	import type { Finish, Texture } from '#lib/NfcCard.svelte';
 	import { profile } from '#lib/profile.svelte.js';
@@ -181,5 +182,9 @@
 				</li>
 			{/each}
 		</ul>
+	{/if}
+	<!-- Background sections (experience, education...) under the tiles, on Info only -->
+	{#if !(posts && tab === 'posts')}
+		<ProfileSections sections={p.sections} />
 	{/if}
 </div>

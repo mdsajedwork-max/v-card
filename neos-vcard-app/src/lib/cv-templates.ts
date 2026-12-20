@@ -16,6 +16,8 @@ export const SECTIONS = {
 	training: { kind: 'entries' },
 	chambers: { kind: 'entries' },
 	references: { kind: 'entries' },
+	publications: { kind: 'entries' },
+	volunteer: { kind: 'entries' },
 	skills: { kind: 'bullets' },
 	certifications: { kind: 'bullets' },
 	achievements: { kind: 'bullets' },

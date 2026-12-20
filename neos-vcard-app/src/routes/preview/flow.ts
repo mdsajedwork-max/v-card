@@ -96,13 +96,16 @@ export default {
 			title: 'Profile and CV',
 			nodes: [
 				{ id: 'cv', page: '/preview/cv/p-work', title: 'CV' },
-				{ id: 'cv-edit', page: '/preview/cv/p-work/edit', title: 'Edit CV' }
+				{ id: 'cv-edit', page: '/preview/cv/p-work/edit', title: 'Edit CV' },
+				{ id: 'me-section', page: '/preview/me/sections/education', title: 'Profile section' }
 			],
 			edges: [
 				['me', 'cv', 'Open CV'],
 				['me', 'cv-edit', 'Edit CV'],
 				['cv', 'cv-edit'],
 				['cv-edit', 'cv', 'Save'],
+				['me', 'me-section', 'Add or edit section'],
+				['me-section', 'me', 'Save'],
 				['me', 'feed-new', 'Post', 'handover'],
 				['me', 'settings', 'gear icon', 'handover']
 			]

@@ -7,6 +7,7 @@ import type { Face } from '#lib/faces.js';
 import { details, type Contact } from '#lib/contacts.js';
 import { allContacts, isSaved } from '#lib/saved.svelte.js';
 import type { Link, Profile } from '#lib/profile.svelte.js';
+import { sampleSections } from '#lib/sample-sections.js';
 
 // People from the feed who are not saved contacts, plus two more
 const nearby: Contact[] = [
@@ -39,6 +40,7 @@ export function profileOf(c: Contact): Profile {
 		address: { area: more.area, city: c.city },
 		links,
 		vis: { bio: 'public', phone: 'public', whatsapp: c.reach.includes('whatsapp') ? 'public' : 'hidden', email: 'public', address: 'public' },
+		sections: sampleSections[c.id] ?? {},
 		primary: c.reach.map((ch) => keys[ch])
 	};
 }

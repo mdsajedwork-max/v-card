@@ -2,10 +2,11 @@
 // are always public; bio, phone, WhatsApp, email, address and each link are Public or Hidden. Me and
 // its Preview read the active one through `profile`, which always points at it. Gear can be tied to
 // one profile (ties, by gear id); untied gear, My QR and bump share the active profile.
-// ponytail: mock profiles that reset on reload, replace with the account API when there is a backend.
+// ponytail: mock profiles (sections included) that reset on reload, replace with the account API when there is a backend.
 import type { Face } from '#lib/faces.js';
 import type { LinkKind } from '#lib/links.js';
 import { holder } from '#lib/products.js';
+import type { Sections } from '#lib/profile-sections.js';
 import { activeOf, pushProfile, removeProfile, sharedBy as sharedIn, type Store } from '#lib/profile-rules.js';
 
 export type Visibility = 'public' | 'hidden';
@@ -23,6 +24,7 @@ export type Profile = {
 	address: { area: string; city: string }; // area optional
 	links: Link[];
 	vis: Record<Field, Visibility>;
+	sections: Sections; // background (experience, education, skills...), each Public or Hidden; see profile-sections.ts
 	primary: string[]; // up to MAX_PRIMARY contact keys ('phone', 'whatsapp', 'email', 'address') or link ids, shown as buttons under the bio
 };
 
@@ -61,6 +63,19 @@ const work: Mine = {
 		{ id: 'l11', kind: 'other', value: 'rafiq.substack.com', label: 'Substack', vis: 'hidden' }
 	],
 	vis: { bio: 'public', phone: 'public', whatsapp: 'public', email: 'public', address: 'public' },
+	sections: {
+		experience: {
+			vis: 'public',
+			items: [],
+			entries: [
+				{ id: 'w-x1', title: 'Founder', org: 'Rafiq Logistics', place: 'Dhaka', start: '2023-02', end: '', text: 'Last-mile delivery for small merchants. 40 riders across Dhaka and Chattogram.' },
+				{ id: 'w-x2', title: 'Operations Lead', org: 'Pathao', place: 'Dhaka', start: '2019-06', end: '2023-01', text: 'Ran rider operations for three cities and cut late deliveries by a third.' }
+			]
+		},
+		education: { vis: 'public', items: [], entries: [{ id: 'w-e1', title: 'BBA in Supply Chain Management', org: 'North South University', place: 'CGPA 3.6', start: '2015-01', end: '2019-01', text: '' }] },
+		skills: { vis: 'public', entries: [], items: ['Last-mile logistics', 'Fleet operations', 'Team leadership', 'Excel', 'SQL', 'Bangla and English'] },
+		certifications: { vis: 'public', entries: [], items: ['Lean Six Sigma Green Belt', 'Google Data Analytics'] }
+	},
 	primary: ['phone']
 };
 
@@ -82,6 +97,17 @@ const personal: Mine = {
 		{ id: 'f3', kind: 'portfolio', value: 'rafiqframes.example.com', label: '', vis: 'public' }
 	],
 	vis: { bio: 'public', phone: 'hidden', whatsapp: 'public', email: 'public', address: 'hidden' },
+	sections: {
+		projects: {
+			vis: 'public',
+			items: [],
+			entries: [
+				{ id: 'f-p1', title: 'Faces of Shankhari Bazar', org: 'Personal series', place: 'rafiqframes.example.com/shankhari', start: '2024-03', end: '2024-09', text: 'Portraits of the conch-shell craftsmen of Old Dhaka.' },
+				{ id: 'f-p2', title: 'Old Dhaka photo walks', org: 'Host', place: '', start: '2022-11', end: '', text: 'Monthly walks for beginners, 12 people at a time.' }
+			]
+		},
+		awards: { vis: 'public', entries: [], items: ['Shortlisted, Chobi Mela street photography 2024'] }
+	},
 	primary: ['whatsapp', 'f1']
 };
 
@@ -156,6 +182,7 @@ export function draftProfile(from?: Mine): Mine {
 			address: { area: '', city: '' },
 			links: [],
 			vis: { bio: 'public', phone: 'public', whatsapp: 'public', email: 'public', address: 'public' },
+			sections: {},
 			primary: []
 		};
 	const copy = $state.snapshot(from) as Mine;
